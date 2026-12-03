@@ -8,7 +8,6 @@
 library(data.table)
 
 expr_rep1 <- fread("exp_XX_r1.txt", data.table = FALSE)
-
 expr_rep2 <- fread("exp_XX_r2.txt", data.table = FALSE)
 
 # ----------------------------
@@ -17,6 +16,11 @@ expr_rep2 <- fread("exp_XX_r2.txt", data.table = FALSE)
 
 expr1 <- as.matrix(expr_rep1[, -1])
 expr2 <- as.matrix(expr_rep2[, -1])
+
+common_samples <- intersect(colnames(expr_rep1), colnames(expr_rep2))
+
+expr1 <- as.matrix(expr_rep1[, common_samples])
+expr2 <- as.matrix(expr_rep2[, common_samples])
 
 genes_to_remove <- which(rowSums((expr1 == 0) & (expr2 == 0)) > 0)
 
