@@ -7,6 +7,7 @@ library(MatrixEQTL)
 library(factoextra)
 library(ggfortify)
 library(ggplot2)
+library(dplyr)
 
 # ----------------------------------------------------------
 # Load data
@@ -42,14 +43,45 @@ write.table(explevlog, "log_blups_XXnodaterandom.txt", quote = FALSE, sep = "\t"
 # ----------------------------------------------------------
 # PCA on genotype matrix
 # ----------------------------------------------------------
+geno_dfpca<-data.frame(t(genotypes_nofounders))
+colnames(geno_dfpca)<-geno_dfpca[1,]
+geno_dfpca<-geno_dfpca[-1,]
+head(geno_dfpca)[,1:5]
+class(geno_dfpca[,1])
+geno_dfpca[] <- lapply(geno_dfpca, as.numeric)
+snps_noNAs <- geno_dfpca
+N_col <- ncol(snps_noNAs)
+for(i in 1:N_col){#i=2
+  
+  # get the current column
+  column_i <- snps_noNAs[, i]
+  
+  # get the mean of the current column
+  mean_i <- mean(column_i, na.rm = TRUE)
+  
+  # get the NAs in the current column
+  NAs_i <- which(is.na(column_i))
+  
+  # record the number of NAs
+  N_NAs <- length(NAs_i)
+  
+  # replace the NAs in the current column
+  column_i[NAs_i] <- mean_i
+  
+  # replace the original column with the
+  ## updated columns
+  snps_noNAs[, i] <- column_i
+  
+}
 
-geno_numeric <- genotypes_nofounders
 
-geno_numeric <- geno_numeric[, -1]
+head(snps_noNAs)[,1:5]
 
-geno_numeric <- as.data.frame(lapply(geno_numeric, as.numeric))
+snps_noNAs_nocst <- snps_noNAs %>%
+  select(where(~ n_distinct(.) > 1))
 
-geno_PCA_prcomp <- prcomp(t(geno_numeric), center = TRUE, scale. = TRUE)
+
+geno_PCA_prcomp<-prcomp(snps_noNAs_nocst, scale=T)
 
 top_geno <- t(geno_PCA_prcomp$x[, 1:10])
 
