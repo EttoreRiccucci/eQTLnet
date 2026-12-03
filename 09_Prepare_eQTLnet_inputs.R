@@ -98,8 +98,8 @@ complete_df <- as.data.frame(complete_df)
 # TFs without an eQTL association get weight 1
 ############################
 
-complete_df$weight[complete_df$weight != 1] <- 1
 complete_df$weight[is.na(complete_df$weight)] <- 1
+
 ############################
 # Split by regulated gene
 ############################
