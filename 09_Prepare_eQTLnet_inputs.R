@@ -93,15 +93,13 @@ complete_df <- complete_df %>%
 complete_df <- as.data.frame(complete_df)
 
 ############################
-# Convert weights
-#
-# Original logic:
-# Any value different from 1
-# becomes 1
+# Assign weights:
+# eQTL-supported TFs keep their p-value,
+# TFs without an eQTL association get weight 1
 ############################
 
 complete_df$weight[complete_df$weight != 1] <- 1
-
+complete_df$weight[is.na(complete_df$weight)] <- 1
 ############################
 # Split by regulated gene
 ############################
